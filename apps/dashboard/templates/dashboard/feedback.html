@@ -1,0 +1,12 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Feedback · Phoenix{% endblock %}
+{% block content %}
+<header class="page-header compact-header"><div><span class="eyebrow">Help shape Phoenix</span><h1>Share feedback</h1><p>Tell us where the workflow feels slow, unclear, or surprisingly useful.</p></div></header>
+<div class="feedback-grid">
+    <section class="panel form-section feedback-form-panel">
+        <div class="section-heading"><span class="section-number">✦</span><div><h2>What’s on your mind?</h2><p>Every beta response is reviewed.</p></div></div>
+        <form method="post" class="field-grid">{% csrf_token %}<div class="field"><label for="{{ form.category.id_for_label }}">Topic</label>{{ form.category }}{{ form.category.errors }}</div><div class="field"><label for="{{ form.rating.id_for_label }}">Rating <span class="optional">optional</span></label>{{ form.rating }}{{ form.rating.errors }}</div><div class="field field-wide"><label for="{{ form.message.id_for_label }}">Your feedback</label>{{ form.message }}{{ form.message.errors }}</div><div class="field-wide form-submit-row"><span class="muted small-text">Please avoid sharing passwords or API keys.</span><button class="button button-primary" type="submit">Send feedback</button></div></form>
+    </section>
+    <aside class="panel feedback-history"><h2>Recent feedback</h2>{% if recent_feedback %}<div class="history-list">{% for item in recent_feedback %}<div><span class="status-pill status-draft">{{ item.get_category_display }}</span><p>{{ item.message|truncatechars:100 }}</p><small>{{ item.created_at|date:'M j, Y' }}</small></div>{% endfor %}</div>{% else %}<div class="empty-inline vertical"><span>No feedback yet.</span><small>Your notes will appear here.</small></div>{% endif %}</aside>
+</div>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Overview · Phoenix{% endblock %}
+{% block content %}
+<header class="page-header">
+    <div>
+        <span class="eyebrow">Overview</span>
+        <h1>Good to see you, {{ request.user.first_name|default:request.user.username }}.</h1>
+        <p>Here’s what’s happening across {{ current_tenant.name|default:'your workspace' }}.</p>
+    </div>
+    {% if current_tenant %}<a class="button button-primary" href="{% url 'dashboard:product-create' %}"><span class="button-plus">+</span> New product</a>{% endif %}
+</header>
+
+{% if workspace_missing %}
+<section class="empty-state large-empty">
+    <span class="empty-icon">P</span>
+    <h2>Create your first workspace</h2>
+    <p>Your account is ready, but it is not connected to a seller workspace yet.</p>
+</section>
+{% else %}
+<section class="metric-grid" aria-label="Workspace metrics">
+    <article class="metric-card">
+        <div class="metric-top"><span>All products</span><span class="metric-icon"><svg viewBox="0 0 24 24"><path d="m5 7 7-4 7 4v10l-7 4-7-4V7Z"/><path d="m5 7 7 4 7-4M12 11v10"/></svg></span></div>
+        <strong>{{ product_count }}</strong>
+        <small>{{ active_product_count }} active · {{ draft_product_count }} draft</small>
+    </article>
+    <article class="metric-card">
+        <div class="metric-top"><span>Units tracked</span><span class="metric-icon"><svg viewBox="0 0 24 24"><path d="M4 7h16v13H4zM8 7V4h8v3M8 11h8"/></svg></span></div>
+        <strong>{{ inventory_total }}</strong>
+        <small>Across your master catalog</small>
+    </article>
+    <article class="metric-card">
+        <div class="metric-top"><span>AI credits</span><span class="metric-icon accent"><svg viewBox="0 0 24 24"><path d="m12 3 1.5 5.5L19 10l-5.5 1.5L12 17l-1.5-5.5L5 10l5.5-1.5L12 3Z"/><path d="m19 16 .7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7L19 16Z"/></svg></span></div>
+        <strong>{{ ai_remaining }}<span>/{{ ai_limit }}</span></strong>
+        <small>Available this month</small>
+    </article>
+    <article class="metric-card">
+        <div class="metric-top"><span>Connected channels</span><span class="metric-icon"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="m8.7 10.6 6.6-3.2M8.7 13.4l6.6 3.2"/></svg></span></div>
+        <strong>{{ connected_channel_count }}</strong>
+        <small>{% if connected_channel_count %}Ready to synchronize{% else %}Connect Etsy to get started{% endif %}</small>
+    </article>
+</section>
+
+<div class="dashboard-grid">
+    <section class="panel recent-panel">
+        <div class="panel-header">
+            <div><h2>Recent products</h2><p>Your latest catalog activity</p></div>
+            <a class="text-link" href="{% url 'dashboard:products' %}">View all <span>→</span></a>
+        </div>
+        {% if recent_products %}
+        <div class="product-list compact-list">
+            {% for product in recent_products %}
+            <a class="product-row" href="{% url 'dashboard:product-edit' product.uuid %}">
+                <span class="product-thumb">{{ product.title|slice:':1'|upper }}</span>
+                <span class="product-primary"><strong>{{ product.title }}</strong><small>{{ product.sku|default:'No SKU' }} · Updated {{ product.updated_at|timesince }} ago</small></span>
+                <span class="status-pill status-{{ product.status }}">{{ product.get_status_display }}</span>
+                <span class="product-price">{% if product.price %}{{ product.currency }} {{ product.price }}{% else %}—{% endif %}</span>
+                <svg class="row-arrow" viewBox="0 0 20 20"><path d="m8 5 5 5-5 5"/></svg>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-inline"><span>No products yet.</span><a href="{% url 'dashboard:product-create' %}">Create the first one</a></div>
+        {% endif %}
+    </section>
+
+    <aside class="panel progress-panel">
+        <div class="panel-header"><div><h2>Beta checklist</h2><p>Set up your workspace</p></div><span class="tiny-badge">{{ product_count|yesno:'1,0' }}/3</span></div>
+        <ol class="checklist">
+            <li class="{% if product_count %}is-complete{% endif %}"><span>{% if product_count %}✓{% else %}1{% endif %}</span><div><strong>Create a master product</strong><small>Keep channel-ready data in one place.</small></div></li>
+            <li class="{% if connected_channel_count %}is-complete{% endif %}"><span>{% if connected_channel_count %}✓{% else %}2{% endif %}</span><div><strong>Connect your Etsy shop</strong><small>OAuth credentials are required.</small></div></li>
+            <li><span>3</span><div><strong>Generate listing content</strong><small>Use AI to refine title, copy, and tags.</small></div></li>
+        </ol>
+        <a class="button button-secondary button-full" href="{% url 'dashboard:channels' %}">Continue setup</a>
+        {% if subscription %}<p class="trial-note"><span></span>{{ subscription.get_plan_display }} plan · {{ subscription.get_status_display }}</p>{% endif %}
+    </aside>
+</div>
+{% endif %}
+{% endblock %}

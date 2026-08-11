@@ -1,0 +1,16 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Channels · Phoenix{% endblock %}
+{% block content %}
+<header class="page-header compact-header"><div><span class="eyebrow">Integrations</span><h1>Sales channels</h1><p>Connect marketplaces and keep product information moving.</p></div></header>
+<div class="channel-grid">
+    <article class="panel channel-card featured-channel">
+        <div class="channel-top"><span class="channel-logo etsy-logo">E</span><span class="status-pill {% if connections %}status-active{% else %}status-draft{% endif %}">{% if connections %}Connected{% else %}Ready to connect{% endif %}</span></div>
+        <div><h2>Etsy</h2><p>Publish draft listings, synchronize product content, and prepare order workflows.</p></div>
+        <ul class="feature-list"><li><span>✓</span> OAuth 2.0 foundation</li><li><span>✓</span> Draft listing export</li><li><span>·</span> Requires Etsy API credentials</li></ul>
+        {% if connections %}{% for connection in connections %}<div class="connection-row"><span><strong>{{ connection.shop_name|default:'Etsy shop' }}</strong><small>{{ connection.shop_id|default:'Shop ID pending' }}</small></span><span class="connection-dot"></span></div>{% endfor %}{% else %}<button class="button button-primary button-full" type="button" disabled>Connect Etsy</button>{% endif %}
+    </article>
+    <article class="panel channel-card muted-channel"><div class="channel-top"><span class="channel-logo">S</span><span class="tiny-badge">Soon</span></div><div><h2>Shopify</h2><p>Bring storefront products and orders into the Phoenix workspace.</p></div><span class="coming-line"></span></article>
+    <article class="panel channel-card muted-channel"><div class="channel-top"><span class="channel-logo">A</span><span class="tiny-badge">Later</span></div><div><h2>Amazon</h2><p>Centralize catalog operations for Seller Central accounts.</p></div><span class="coming-line"></span></article>
+    <article class="panel channel-card muted-channel"><div class="channel-top"><span class="channel-logo">T</span><span class="tiny-badge">Later</span></div><div><h2>Trendyol</h2><p>Manage Türkiye marketplace products, prices, and stock.</p></div><span class="coming-line"></span></article>
+</div>
+{% endblock %}

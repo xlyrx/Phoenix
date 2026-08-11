@@ -1,0 +1,46 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Products · Phoenix{% endblock %}
+{% block content %}
+<header class="page-header compact-header">
+    <div><span class="eyebrow">Catalog</span><h1>Products</h1><p>Manage the source of truth for every sales channel.</p></div>
+    <a class="button button-primary" href="{% url 'dashboard:product-create' %}"><span class="button-plus">+</span> New product</a>
+</header>
+
+<section class="panel table-panel">
+    <form class="toolbar" method="get">
+        <div class="search-field">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+            <input type="search" name="q" value="{{ search_query }}" placeholder="Search products, SKU or category">
+        </div>
+        <select name="status" aria-label="Filter by status" onchange="this.form.submit()">
+            <option value="">All statuses</option>
+            {% for value, label in status_choices %}<option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+        {% if search_query or status_filter %}<a class="clear-filter" href="{% url 'dashboard:products' %}">Clear</a>{% endif %}
+    </form>
+
+    {% if products %}
+    <div class="data-table-wrap">
+        <table class="data-table">
+            <thead><tr><th>Product</th><th>Status</th><th>Inventory</th><th>Price</th><th>Updated</th><th><span class="sr-only">Open</span></th></tr></thead>
+            <tbody>
+            {% for product in products %}
+            <tr>
+                <td><a class="table-product" href="{% url 'dashboard:product-edit' product.uuid %}"><span class="product-thumb">{{ product.title|slice:':1'|upper }}</span><span><strong>{{ product.title }}</strong><small>{{ product.sku|default:'No SKU' }}{% if product.category %} · {{ product.category }}{% endif %}</small></span></a></td>
+                <td><span class="status-pill status-{{ product.status }}">{{ product.get_status_display }}</span></td>
+                <td><strong class="table-value">{{ product.quantity }}</strong><small class="table-sub">units</small></td>
+                <td><strong class="table-value">{% if product.price %}{{ product.currency }} {{ product.price }}{% else %}—{% endif %}</strong></td>
+                <td><span class="table-date">{{ product.updated_at|date:'M j, Y' }}</span></td>
+                <td><a class="row-open" href="{% url 'dashboard:product-edit' product.uuid %}" aria-label="Edit {{ product.title }}"><svg viewBox="0 0 20 20"><path d="m8 5 5 5-5 5"/></svg></a></td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state"><span class="empty-icon"><svg viewBox="0 0 24 24"><path d="m5 7 7-4 7 4v10l-7 4-7-4V7Z"/><path d="m5 7 7 4 7-4M12 11v10"/></svg></span><h2>No products found</h2><p>{% if search_query or status_filter %}Try changing your search or filter.{% else %}Create your first master product to begin.{% endif %}</p>{% if not search_query and not status_filter %}<a class="button button-primary" href="{% url 'dashboard:product-create' %}">Create product</a>{% endif %}</div>
+    {% endif %}
+
+    {% if is_paginated %}<nav class="pagination"><span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span><div>{% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}&q={{ search_query }}&status={{ status_filter }}">Previous</a>{% endif %}{% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}&q={{ search_query }}&status={{ status_filter }}">Next</a>{% endif %}</div></nav>{% endif %}
+</section>
+{% endblock %}

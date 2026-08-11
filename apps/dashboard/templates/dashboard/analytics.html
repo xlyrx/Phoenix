@@ -1,0 +1,9 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Analytics · Phoenix{% endblock %}
+{% block content %}
+<header class="page-header compact-header"><div><span class="eyebrow">Insights</span><h1>Analytics</h1><p>Understand what sells, where margin moves, and what needs attention.</p></div><span class="tiny-badge">Preview</span></header>
+<section class="panel analytics-preview">
+    <div class="preview-copy"><span class="eyebrow">Coming in the Etsy operations release</span><h2>Clear answers without spreadsheet work.</h2><p>Revenue, product performance, fees, inventory movement, and channel health will live here.</p><div class="preview-tags"><span>Revenue</span><span>Margin</span><span>Products</span><span>Channels</span></div></div>
+    <div class="chart-placeholder" aria-hidden="true"><div class="chart-header"><span></span><span></span></div><div class="chart-bars"><i style="height:32%"></i><i style="height:48%"></i><i style="height:42%"></i><i style="height:68%"></i><i style="height:58%"></i><i style="height:83%"></i><i style="height:76%"></i></div></div>
+</section>
+{% endblock %}

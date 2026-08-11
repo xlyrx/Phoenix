@@ -1,0 +1,63 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}{% if object %}{{ object.title }}{% else %}New product{% endif %} · Phoenix{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="{% url 'dashboard:products' %}">Products</a><span>/</span><span>{% if object %}{{ object.title }}{% else %}New product{% endif %}</span></div>
+<header class="page-header form-page-header">
+    <div><span class="eyebrow">{% if object %}Product workspace{% else %}Catalog setup{% endif %}</span><h1>{% if object %}{{ object.title }}{% else %}Create a product{% endif %}</h1><p>{% if object %}Keep the master record clean and channel-ready.{% else %}Start with the core product details. You can refine them later.{% endif %}</p></div>
+</header>
+
+<form method="post" class="product-form" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="form-alert">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="form-layout">
+        <div class="form-main">
+            <section class="panel form-section">
+                <div class="section-heading"><span class="section-number">01</span><div><h2>Product essentials</h2><p>The reusable information shared across channels.</p></div></div>
+                <div class="field-grid">
+                    <div class="field field-wide"><label for="{{ form.title.id_for_label }}">Product title</label>{{ form.title }}{{ form.title.errors }}</div>
+                    <div class="field"><label for="{{ form.status.id_for_label }}">Status</label>{{ form.status }}{{ form.status.errors }}</div>
+                    <div class="field"><label for="{{ form.sku.id_for_label }}">SKU</label>{{ form.sku }}{{ form.sku.errors }}</div>
+                    <div class="field"><label for="{{ form.category.id_for_label }}">Category</label>{{ form.category }}{{ form.category.errors }}</div>
+                    <div class="field"><label for="{{ form.brand.id_for_label }}">Brand</label>{{ form.brand }}{{ form.brand.errors }}</div>
+                    <div class="field field-wide"><label for="{{ form.description.id_for_label }}">Description</label>{{ form.description }}{{ form.description.errors }}<small>Write the facts first. Phoenix AI can polish the wording later.</small></div>
+                </div>
+            </section>
+
+            <section class="panel form-section">
+                <div class="section-heading"><span class="section-number">02</span><div><h2>Commerce details</h2><p>Pricing, stock, and key attributes.</p></div></div>
+                <div class="field-grid three-column">
+                    <div class="field"><label for="{{ form.price.id_for_label }}">Price</label>{{ form.price }}{{ form.price.errors }}</div>
+                    <div class="field"><label for="{{ form.currency.id_for_label }}">Currency</label>{{ form.currency }}{{ form.currency.errors }}</div>
+                    <div class="field"><label for="{{ form.quantity.id_for_label }}">Quantity</label>{{ form.quantity }}{{ form.quantity.errors }}</div>
+                    <div class="field"><label for="{{ form.primary_color.id_for_label }}">Primary color</label>{{ form.primary_color }}{{ form.primary_color.errors }}</div>
+                    <div class="field"><label for="{{ form.secondary_color.id_for_label }}">Secondary color</label>{{ form.secondary_color }}{{ form.secondary_color.errors }}</div>
+                    <div class="field"><label for="{{ form.size.id_for_label }}">Size</label>{{ form.size }}{{ form.size.errors }}</div>
+                    <div class="field field-wide"><label for="{{ form.materials_input.id_for_label }}">Materials</label>{{ form.materials_input }}{{ form.materials_input.errors }}<small>{{ form.materials_input.help_text }}</small></div>
+                </div>
+            </section>
+
+            <section class="panel form-section">
+                <div class="section-heading"><span class="section-number">03</span><div><h2>Discovery</h2><p>Prepare focused search terms for marketplaces.</p></div></div>
+                <div class="field-grid">
+                    <div class="field field-wide"><label for="{{ form.tags_input.id_for_label }}">Marketplace tags</label>{{ form.tags_input }}{{ form.tags_input.errors }}<small>{{ form.tags_input.help_text }}</small></div>
+                    <div class="field field-wide"><label for="{{ form.keywords_input.id_for_label }}">SEO keywords</label>{{ form.keywords_input }}{{ form.keywords_input.errors }}<small>{{ form.keywords_input.help_text }}</small></div>
+                </div>
+            </section>
+        </div>
+
+        <aside class="form-aside">
+            <section class="panel action-card sticky-card">
+                <div class="ai-orb"><svg viewBox="0 0 24 24"><path d="m12 3 1.5 5.5L19 10l-5.5 1.5L12 17l-1.5-5.5L5 10l5.5-1.5L12 3Z"/></svg></div>
+                <span class="eyebrow">Phoenix AI</span>
+                <h2>Turn product facts into polished copy.</h2>
+                <p>AI generation becomes available after saving this product and configuring Anthropic.</p>
+                <button class="button button-ai button-full" type="button" disabled>Generate content <span>✦</span></button>
+                <div class="divider"></div>
+                <div class="save-summary"><span>Record status</span><strong>{% if object %}{{ object.get_status_display }}{% else %}Unsaved draft{% endif %}</strong></div>
+                {% if object %}<div class="save-summary"><span>Last updated</span><strong>{{ object.updated_at|date:'M j, H:i' }}</strong></div>{% endif %}
+            </section>
+        </aside>
+    </div>
+    <div class="form-actions"><a class="button button-ghost" href="{% url 'dashboard:products' %}">Cancel</a><button class="button button-primary" type="submit">{% if object %}Save changes{% else %}Create product{% endif %}</button></div>
+</form>
+{% endblock %}
